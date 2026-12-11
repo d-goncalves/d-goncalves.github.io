@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Mansos da Barclays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--pl:#37003c;--lime:#00e07a;--pink:#ff2882;
+  --bg:#fff;--soft:#f6f2f7;--ink:#1b0a1e;--muted:#6e5f72;--line:#ebe4ed;--card:#fff;
+  --row:#f6f2f7;--me:#37003c;--meink:#fff;--best:#d9ffe9;--worst:#ffe1ea;--sel:rgba(55,0,60,.08);--strong:#37003c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a0420;--soft:#22082a;--ink:#f6eef7;--muted:#b9a6bd;--line:#3a1a40;--card:#24082a;
+  --row:#2c0e33;--me:#fff;--meink:#37003c;--best:#0f4a33;--worst:#4a1027;--sel:rgba(255,255,255,.08);--strong:#00e07a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,52px);color:var(--strong)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.hero{border-top:8px solid var(--pl)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:28px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.rankhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.rankhead span{font-size:14px;color:var(--muted)}
+.ranks{display:grid;gap:6px;align-content:start}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--row)}
+.row.me{background:var(--me);color:var(--meink)}
+.row .n,.row .p{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:26px;line-height:1}
+.row .t{font-weight:700;line-height:1.2}
+.row .m,.row .g{font-size:13px;opacity:.7}
+.row .p,.row .g{text-align:right}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(55,0,60,.05)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:10px;padding:4px;width:max-content;max-width:100%}
+button,select{font:600 14px Barlow,sans-serif;color:inherit}
+.seg button{border:0;background:none;opacity:.7;padding:0 14px;min-height:40px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--pl);color:#fff;opacity:1}
+:root[data-theme=dark] .seg button.on{background:#fff;color:var(--pl)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--muted)}
+.range select{font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+.ghost[hidden]{display:none}
+.hint{font-size:13px;color:var(--muted);margin-left:auto}
+.chart{position:relative;margin-top:8px;touch-action:pan-y;user-select:none}
+.chart svg{display:block;width:100%;overflow:visible;cursor:crosshair}
+.chart text{font:500 13px Barlow,sans-serif;fill:var(--muted)}
+.chart .end{font-weight:700}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;box-shadow:0 6px 20px rgba(30,0,40,.15);display:none;white-space:nowrap;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-size:14px}
+.legend button{background:none;border:0;padding:8px 0;cursor:pointer;font-weight:500}
+.legend button.off{opacity:.35}
+.theme{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.head p{margin:6px 0 0;color:var(--muted)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
+.months{display:grid;margin-top:22px}
+.mo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;padding:18px 0;border-top:1px solid var(--line)}
+@media(min-width:760px){.mo{grid-template-columns:160px minmax(0,240px) minmax(0,1fr);align-items:center}}
+.mo .name{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:22px;line-height:1.1}
+.gws{font-size:13px;color:var(--muted)}
+.mo .ghost{margin-top:8px;min-height:36px;font-size:13px}
+.live{display:inline-block;font-size:12px;font-weight:700;background:var(--pink);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}
+.mo .win{font-weight:700;line-height:1.25}
+.mo .pts{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1;color:var(--strong)}
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:13px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.bar i{display:block;height:10px;border-radius:5px}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+.bar.w span,.bar.w em{color:var(--ink);font-weight:700}
+.scroll{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font-size:14px}
+th,td{padding:9px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{background:var(--pl);color:#fff;font-weight:600;font-size:13px;line-height:1.2;white-space:normal;vertical-align:bottom}
+td.l,th.l{text-align:left}
+td.dim{color:var(--muted)}
+td.best{background:var(--best);font-weight:700}
+td.worst{background:var(--worst)}
+td.me{font-weight:700}
+th.me{background:var(--pink)}
+tr.mstart td{border-top:2px solid var(--line)}
+tr.out td{opacity:.35}
+tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="in">
+    <div class="top">
+      <h1>Mansos da Barclays</h1>
+      <button class="theme" id="theme" aria-label="Mudar entre modo claro e escuro">Modo escuro</button>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="rankhead"><h3 id="rtitle">Classificação geral</h3><span id="rsub"></span></div>
+        <div class="ranks" id="rank"></div>
+      </div>
+      <div class="panel">
+        <div class="seg" id="modes">
+          <button data-v="cum" class="on">Pontos acumulados</button>
+          <button data-v="gap">Distância ao líder</button>
+          <button data-v="pos">Posição</button>
+          <button data-v="gw">Pontos por jornada</button>
+        </div>
+        <div class="range">
+          <label for="from">Da</label><select id="from"></select>
+          <label for="to">à</label><select id="to"></select>
+          <button class="ghost" id="reset" hidden>Ver época toda</button>
+          <span class="hint">Ou arrasta no gráfico para escolher jornadas</span>
+        </div>
+        <div class="chart" id="chartbox"><svg id="chart"></svg><div class="tip" id="tip"></div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="in">
+    <div class="head"><div><h2>Manager of the Month</h2><p>Quem fez mais pontos nas jornadas de cada mês, pela data limite da jornada.</p></div></div>
+    <div class="months" id="months"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <div class="head">
+      <div><h2>Jornada a jornada</h2><p id="tnote"></p></div>
+      <div class="seg" id="tmodes">
+        <button data-v="gw" class="on">Pontos</button>
+        <button data-v="cum">Acumulados</button>
+        <button data-v="pos">Posição</button>
+      </div>
+    </div>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="note" id="note"></p>
+  </div>
+</section>
+
+<script type="module">
+{
+const ME=null; // sem equipa destacada
+const DATA=await (await fetch("data.json",{cache:"no-cache"})).json();
+const T=DATA.teams;
+const D=DATA.deadlines.map(x=>new Date(x));
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const G=D.length, $=id=>document.getElementById(id), Cap=s=>s[0].toUpperCase()+s.slice(1);
+const dd=d=>`${d.getDate()} ${MES[d.getMonth()].slice(0,3)}`;
+{const l=new Date(D[D.length-1]);$("note").textContent=`Dados do FPL Draft até à GW${D.length} (${l.getDate()} de ${MES[l.getMonth()]} de ${l.getFullYear()}). Atualizado automaticamente.`}
+
+/* series for a range of gameweeks [a,b] */
+function series(a,b){
+  const S=T.map(x=>{let s=0;const gw=x.p.slice(a,b+1);return {...x,gw,cum:gw.map(v=>s+=v),pos:[],gap:[]}});
+  for(let i=0;i<=b-a;i++){const v=S.map(x=>x.cum[i]),mx=Math.max(...v);
+    S.forEach(x=>{x.pos[i]=1+v.filter(y=>y>x.cum[i]).length;x.gap[i]=x.cum[i]-mx})}
+  return S}
+const full=series(0,G-1);
+
+let A=0,B=G-1,mode="cum";const off=new Set();
+const isFull=()=>A===0&&B===G-1, rl=()=>`GW${A+1}–${B+1}`;
+
+/* ranking for current range */
+function rank(){
+  const S=series(A,B),n=B-A,o=[...S].sort((a,b)=>b.cum[n]-a.cum[n]),top=o[0].cum[n];
+  $("rtitle").textContent=isFull()?"Classificação geral":`Pontos na ${rl()}`;
+  $("rsub").textContent=isFull()?"":`${n+1} jornadas`;
+  const spark=x=>`<svg width="64" height="20" viewBox="0 0 64 20" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".5" points="${x.pos.map((p,i)=>`${n?(i/n*60+2).toFixed(1):32},${((p-1)/4*16+2).toFixed(1)}`).join(" ")}"/></svg>`;
+  $("rank").innerHTML=o.map((x,i)=>`<div class="row ${x.t===ME?"me":""}">
+    <div class="n">${1+o.filter(y=>y.cum[n]>x.cum[n]).length}</div>
+    <div class="t"><span class="sw" style="background:${x.c}"></span>${x.t}</div>
+    <div><div class="p">${x.cum[n]}</div><div class="g">${x.cum[n]===top?(isFull()?"líder":"1.º"):`−${top-x.cum[n]}`}</div></div>
+  </div>`).join("")}
+
+/* chart */
+const svg=$("chart"),tip=$("tip");
+const ticks=(lo,hi,k)=>{const s0=(hi-lo||1)/k,mg=10**Math.floor(Math.log10(s0)),st=[1,2,2.5,5,10].map(z=>z*mg).find(z=>z>=s0);
+  const r=[];for(let v=Math.floor(lo/st)*st;v<=Math.ceil(hi/st)*st+1e-9;v+=st)r.push(+v.toFixed(6));return r};
+let geo=null, drag=null;
+function draw(){
+  const W=svg.clientWidth||600,narrow=W<520,H=Math.round(Math.max(260,Math.min(420,W*.55)));
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
+  const S=series(A,B).filter(x=>!off.has(x.t)),k=mode,n=B-A,ml=44,mr=narrow?12:150,mt=12,mb=30;
+  let tk,y;
+  if(k==="pos"){tk=[1,2,3,4,5];y=v=>mt+(v-1)/4*(H-mt-mb)}
+  else{const all=S.flatMap(x=>x[k]);let lo=Math.min(...all),hi=Math.max(...all);
+    if(k==="gap")hi=0;if(k==="cum"||k==="gw")lo=0;
+    tk=ticks(lo,hi,5);const a=tk[0],b=tk[tk.length-1];y=v=>H-mb-(v-a)/(b-a||1)*(H-mt-mb)}
+  const X=i=>n?ml+i/n*(W-ml-mr):ml+(W-ml-mr)/2, fmt=v=>k==="pos"?v+".º":v<0?"−"+(-v):v;
+  geo={W,H,ml,mr,mt,mb,n,X,S,k,fmt};
+  let s=tk.map(t=>`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join("");
+  const sp=n?(W-ml-mr)/n:999,lab=sp>=46?"GW":"",step=sp>=(lab?46:24)?1:sp>=13?2:3;
+  for(let i=0;i<=n;i++) if(i%step===0&&(i===n||n-i>=step||step===1)) s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${lab}${A+i+1}</text>`;
+  if(!lab) s+=`<text x="${ml-8}" y="${H-8}" text-anchor="end">GW</text>`;
+  s+=`<rect id="selr" y="${mt}" height="${H-mt-mb}" fill="var(--sel)" visibility="hidden"/>`;
+  const ord=[...S].sort((a,b)=>(a.t===ME)-(b.t===ME));
+  s+=ord.map(x=>{const m=x.t===ME,pts=x[k].map((v,i)=>X(i)+","+y(v)).join(" ");
+    return `<polyline fill="none" stroke="${x.c}" stroke-width="${m?4:2.5}" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>`+
+      (n<=6?x[k].map((v,i)=>`<circle cx="${X(i)}" cy="${y(v)}" r="${m?4.5:3.5}" fill="${x.c}"/>`).join(""):`<circle cx="${X(n)}" cy="${y(x[k][n])}" r="${m?5:4}" fill="${x.c}"/>`)}).join("");
+  if(!narrow){const L=S.map(x=>({x,y:y(x[k][n])})).sort((a,b)=>a.y-b.y);
+    for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<17)L[i].y=L[i-1].y+17;
+    const ov=L.length?L[L.length-1].y-(H-mb):0;if(ov>0)L.forEach(l=>l.y-=ov);
+    s+=L.map(l=>`<text class="end" x="${W-mr+10}" y="${l.y+4}" style="fill:${l.x.c}">${fmt(l.x[k][n])} · ${l.x.t.length>16?l.x.t.slice(0,15)+"…":l.x.t}</text>`).join("")}
+  s+=`<line id="cur" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><rect id="hit" x="${ml-10}" y="0" width="${W-ml-mr+20}" height="${H}" fill="transparent"/>`;
+  svg.innerHTML=s}
+const idx=e=>{const r=svg.getBoundingClientRect(),{ml,mr,W,n}=geo;return Math.max(0,Math.min(n,Math.round((e.clientX-r.left-ml)/(W-ml-mr)*n)))};
+function hover(i){const {X,S,k,fmt}=geo,cur=svg.querySelector("#cur");
+  cur.setAttribute("x1",X(i));cur.setAttribute("x2",X(i));cur.setAttribute("visibility","visible");
+  const rows=[...S].sort((a,b)=>k==="pos"?a.pos[i]-b.pos[i]:b[k][i]-a[k][i]);
+  tip.innerHTML=`<b>GW${A+i+1}</b> · ${dd(D[A+i])}<br>`+rows.map(x=>`<span class="sw" style="background:${x.c}"></span>${x.t}: <b>${fmt(x[k][i])}</b>`).join("<br>");
+  tip.style.display="block";const px=X(i);tip.style.left=(px>geo.W/2?px-tip.offsetWidth-14:px+14)+"px"}
+function hide(){tip.style.display="none";svg.querySelector("#cur")?.setAttribute("visibility","hidden")}
+svg.addEventListener("pointerdown",e=>{if(e.target.id!=="hit")return;drag={s:idx(e),e:idx(e)};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{if(!geo)return;const i=idx(e);
+  if(drag){drag.e=i;const {X}=geo,a=Math.min(drag.s,i),b=Math.max(drag.s,i),r=svg.querySelector("#selr");
+    r.setAttribute("x",X(a));r.setAttribute("width",Math.max(2,X(b)-X(a)));r.setAttribute("visibility","visible");hide();
+  }else if(e.target.id==="hit")hover(i)});
+svg.addEventListener("pointerup",e=>{if(!drag)return;const a=Math.min(drag.s,drag.e),b=Math.max(drag.s,drag.e);drag=null;
+  if(b>a)setRange(A+a,A+b);else{svg.querySelector("#selr").setAttribute("visibility","hidden");hover(a)}});
+svg.addEventListener("pointerleave",()=>{if(!drag)hide()});
+
+/* range controls */
+const opts=D.map((d,g)=>`<option value="${g}">GW${g+1} · ${dd(d)}</option>`).join("");
+$("from").innerHTML=opts;$("to").innerHTML=opts;
+$("from").onchange=()=>{const a=+$("from").value;setRange(a,Math.max(a,B))};
+$("to").onchange=()=>{const b=+$("to").value;setRange(Math.min(A,b),b)};
+$("reset").onclick=()=>setRange(0,G-1);
+function setRange(a,b){A=a;B=b;$("from").value=A;$("to").value=B;$("reset").hidden=isFull();hide();draw();rank();table(tmode)}
+
+$("legend").innerHTML=T.map(x=>`<button data-t="${x.t}" aria-pressed="true"><span class="sw" style="background:${x.c}"></span>${x.t===ME?"<b>"+x.t+"</b>":x.t}</button>`).join("");
+$("legend").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;
+  if(off.has(t))off.delete(t);else{if(off.size===T.length-1)return;off.add(t)}
+  b.classList.toggle("off",off.has(t));b.setAttribute("aria-pressed",!off.has(t));draw()};
+const seg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset.v)};
+seg("modes",v=>{mode=v;draw()});
+
+/* months */
+const grp=[];D.forEach((d,g)=>{const n=MES[d.getMonth()];let m=grp.find(x=>x.n===n);if(!m)grp.push(m={n,g:[]});m.g.push(g)});
+$("months").innerHTML=grp.map(({n,g})=>{
+  const r=T.map(x=>({x,s:g.reduce((a,i)=>a+x.p[i],0)})).sort((a,b)=>b.s-a.s),top=r[0].s,w=r.filter(z=>z.s===top);
+  return `<div class="mo">
+    <div><div class="name">${Cap(n)}${n==="dezembro"?'<span class="live">em curso</span>':""}</div><div class="gws">GW${g[0]+1}–${g[g.length-1]+1}</div>
+      <button class="ghost" data-a="${g[0]}" data-b="${g[g.length-1]}">Ver no gráfico</button></div>
+    <div><div class="pts">${top} pts</div><div class="win">${w.map(z=>`<span class="sw" style="background:${z.x.c}"></span>${z.x.t}`).join("<br>")}${w.length>1?' <span class="gws">(empate)</span>':""}</div></div>
+    <div class="bars">${r.map(z=>`<div class="bar ${z.s===top?"w":""}"><span>${z.x.t}</span><i style="width:${(z.s/top*100).toFixed(1)}%;background:${z.x.c};opacity:${z.s===top?1:.45}"></i><em>${z.s}</em></div>`).join("")}</div>
+  </div>`}).join("");
+$("months").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;
+  setRange(+b.dataset.a,+b.dataset.b);$("chartbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})};
+
+/* table: season values, rows outside the selection dimmed */
+let tmode="gw";
+const notes={gw:"Pontos de cada equipa em cada jornada. Verde: melhor da jornada.",cum:"Pontos somados na época até cada jornada. Verde: líder nesse momento.",pos:"Posição na classificação geral depois de cada jornada. Verde: 1.º, rosa: último."};
+function table(k){tmode=k;
+  $("tnote").textContent=notes[k]+(isFull()?"":` Destacadas as jornadas ${rl()}.`);
+  let h=`<colgroup><col style="width:52px"><col style="width:76px">${T.map(()=>"<col>").join("")}</colgroup><thead><tr><th>GW</th><th class="l">Data</th>${T.map(x=>`<th class="${x.t===ME?"me":""}">${x.t}</th>`).join("")}</tr></thead><tbody>`;
+  for(let g=0;g<G;g++){const v=full.map(x=>x[k][g]),b=k==="pos"?1:Math.max(...v),ms=g>0&&D[g].getMonth()!==D[g-1].getMonth();
+    h+=`<tr class="${ms?"mstart":""} ${g<A||g>B?"out":""}"><td>${g+1}</td><td class="l dim">${dd(D[g])}</td>${full.map(x=>{const z=x[k][g];
+      return `<td class="${z===b?"best":""} ${k==="pos"&&z===T.length?"worst":""} ${x.t===ME?"me":""}">${k==="pos"?z+".º":z}</td>`}).join("")}</tr>`}
+  if(k==="gw"){const t=full.map(x=>x.p.slice(A,B+1).reduce((a,v)=>a+v,0)),b=Math.max(...t);
+    h+=`<tr class="total"><td colspan="2" class="l">${isFull()?"Total":"Total "+rl()}</td>${t.map((v,i)=>`<td class="${v===b?"best":""} ${full[i].t===ME?"me":""}">${v}</td>`).join("")}</tr>`}
+  $("table").innerHTML=h+"</tbody>"}
+seg("tmodes",table);
+
+/* theme */
+const th=$("theme"),root=document.documentElement;
+const applyTheme=t=>{root.dataset.theme=t;th.textContent=t==="dark"?"Modo claro":"Modo escuro";try{localStorage.setItem("mansos-theme",t)}catch(e){}};
+let saved="light";try{saved=localStorage.getItem("mansos-theme")||"light"}catch(e){}
+applyTheme(saved);th.onclick=()=>applyTheme(root.dataset.theme==="dark"?"light":"dark");
+
+const ro=new ResizeObserver(draw);ro.observe(svg);
+setRange(0,G-1);
+}
+</script>
+</body>
+</html>

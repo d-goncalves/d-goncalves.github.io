@@ -1,0 +1,39 @@
+name: Atualizar FPL
+
+on:
+  schedule:
+    # Às terças-feiras às 07:00 UTC
+    - cron: "0 7 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-fpl
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ir buscar os dados ao FPL Draft
+        run: python .github/scripts/update_fpl.py
+
+      - name: Commit se houver alterações
+        run: |
+          if git diff --quiet -- fpl/data.json; then
+            echo "Sem alterações."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fpl/data.json
+          git commit -m "FPL: atualizar dados"
+          git push
