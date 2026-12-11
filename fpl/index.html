@@ -241,11 +241,12 @@ const seg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)re
 seg("modes",v=>{mode=v;draw()});
 
 /* months */
+const NX=DATA.next_deadline?new Date(DATA.next_deadline):null, LIVE=G&&NX&&NX.getMonth()===D[G-1].getMonth()?MES[D[G-1].getMonth()]:null;
 const grp=[];D.forEach((d,g)=>{const n=MES[d.getMonth()];let m=grp.find(x=>x.n===n);if(!m)grp.push(m={n,g:[]});m.g.push(g)});
 $("months").innerHTML=grp.map(({n,g})=>{
   const r=T.map(x=>({x,s:g.reduce((a,i)=>a+x.p[i],0)})).sort((a,b)=>b.s-a.s),top=r[0].s,w=r.filter(z=>z.s===top);
   return `<div class="mo">
-    <div><div class="name">${Cap(n)}${n==="dezembro"?'<span class="live">em curso</span>':""}</div><div class="gws">GW${g[0]+1}–${g[g.length-1]+1}</div>
+    <div><div class="name">${Cap(n)}${n===LIVE?'<span class="live">em curso</span>':""}</div><div class="gws">GW${g[0]+1}–${g[g.length-1]+1}</div>
       <button class="ghost" data-a="${g[0]}" data-b="${g[g.length-1]}">Ver no gráfico</button></div>
     <div><div class="pts">${top} pts</div><div class="win">${w.map(z=>`<span class="sw" style="background:${z.x.c}"></span>${z.x.t}`).join("<br>")}${w.length>1?' <span class="gws">(empate)</span>':""}</div></div>
     <div class="bars">${r.map(z=>`<div class="bar ${z.s===top?"w":""}"><span>${z.x.t}</span><i style="width:${(z.s/top*100).toFixed(1)}%;background:${z.x.c};opacity:${z.s===top?1:.45}"></i><em>${z.s}</em></div>`).join("")}</div>

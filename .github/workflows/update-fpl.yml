@@ -2,8 +2,8 @@ name: Atualizar FPL
 
 on:
   schedule:
-    # Às terças-feiras às 07:00 UTC
-    - cron: "0 7 * * 2"
+    # Todos os dias às 07:00 UTC
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:

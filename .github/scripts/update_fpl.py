@@ -25,6 +25,7 @@ def main():
     events = get("bootstrap-static")["events"]["data"]
     finished = [e for e in events if e.get("finished")]
     gws = [e["id"] for e in finished]
+    upcoming = [e for e in events if not e.get("finished")]
 
     teams = []
     entries = sorted(league["league_entries"], key=lambda e: e["id"])
@@ -41,6 +42,8 @@ def main():
     data = {
         "league": league["league"]["name"],
         "deadlines": [e["deadline_time"] for e in finished],
+        # Next gameweek's deadline, or None once the season is over.
+        "next_deadline": upcoming[0]["deadline_time"] if upcoming else None,
         "teams": teams,
     }
     text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
