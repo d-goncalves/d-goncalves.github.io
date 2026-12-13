@@ -87,6 +87,25 @@ tr.mstart td{border-top:2px solid var(--line)}
 tr.out td{opacity:.35}
 tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
+td.team{text-align:left;font-weight:700;white-space:normal;line-height:1.25}
+td .sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:18px}
+.rec{background:var(--row);border-radius:12px;padding:14px 16px}
+.rec .k{font-size:13px;color:var(--muted)}
+.rec .v{font-family:"Barlow Semi Condensed",sans-serif;font-weight:800;font-size:28px;line-height:1.1;color:var(--strong);margin-top:4px}
+.rec .d{font-size:14px;font-weight:600;line-height:1.3}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:26px}
+.lists h3{margin:0 0 4px}
+.lists p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.li{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.li>div{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:14px}
+.li>div:first-child{border-top:0}
+.li .gw{color:var(--muted);font-size:13px}
+.li .who{font-weight:700}
+.li .tm{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.li .tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--soft)}
+.li .tag.bad{background:var(--worst)}
+.li .empty{display:block;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -108,6 +127,8 @@ tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
           <button data-v="gap">Distância ao líder</button>
           <button data-v="pos">Posição</button>
           <button data-v="gw">Pontos por jornada</button>
+          <button data-v="bench">Pontos no banco</button>
+          <button data-v="val">Valor do plantel</button>
         </div>
         <div class="range">
           <label for="from">Da</label><select id="from"></select>
@@ -131,12 +152,28 @@ tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
 
 <section class="band">
   <div class="in">
+    <div class="head"><div><h2>Estatísticas</h2><p id="snote"></p></div></div>
+    <div class="scroll"><table id="stats"></table></div>
+    <div class="recs" id="recs"></div>
+    <div class="lists">
+      <div><h3>Pontos negativos</h3><p>Jogadores que contaram para a equipa e acabaram a jornada abaixo de zero.</p><div class="li" id="negl"></div></div>
+      <div><h3>Titulares que não jogaram</h3><p>Escolhidos para o onze e com 0 minutos.</p><div class="li" id="dnpl"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="in">
     <div class="head">
       <div><h2>Jornada a jornada</h2><p id="tnote"></p></div>
       <div class="seg" id="tmodes">
         <button data-v="gw" class="on">Pontos</button>
         <button data-v="cum">Acumulados</button>
         <button data-v="pos">Posição</button>
+        <button data-v="bench">Banco</button>
+        <button data-v="neg">Negativos</button>
+        <button data-v="dnp">Não jogaram</button>
+        <button data-v="val">Valor</button>
       </div>
     </div>
     <div class="scroll"><table id="table"></table></div>
@@ -155,9 +192,10 @@ const G=D.length, $=id=>document.getElementById(id), Cap=s=>s[0].toUpperCase()+s
 const dd=d=>`${d.getDate()} ${MES[d.getMonth()].slice(0,3)}`;
 {const l=new Date(D[D.length-1]);$("note").textContent=`Dados do FPL Draft até à GW${D.length} (${l.getDate()} de ${MES[l.getMonth()]} de ${l.getFullYear()}). Atualizado automaticamente.`}
 
+const money=v=>"£"+(+v).toFixed(1)+"m", num=v=>v<0?"−"+(-v):""+v;
 /* series for a range of gameweeks [a,b] */
 function series(a,b){
-  const S=T.map(x=>{let s=0;const gw=x.p.slice(a,b+1);return {...x,gw,cum:gw.map(v=>s+=v),pos:[],gap:[]}});
+  const S=T.map(x=>{let s=0;const gw=x.p.slice(a,b+1);const sl=k=>x[k].slice(a,b+1);return {...x,gw,cum:gw.map(v=>s+=v),bench:sl("bench"),val:sl("val"),neg:sl("neg"),dnp:sl("dnp"),pos:[],gap:[]}});
   for(let i=0;i<=b-a;i++){const v=S.map(x=>x.cum[i]),mx=Math.max(...v);
     S.forEach(x=>{x.pos[i]=1+v.filter(y=>y>x.cum[i]).length;x.gap[i]=x.cum[i]-mx})}
   return S}
@@ -186,13 +224,13 @@ let geo=null, drag=null;
 function draw(){
   const W=svg.clientWidth||600,narrow=W<520,H=Math.round(Math.max(260,Math.min(420,W*.55)));
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
-  const S=series(A,B).filter(x=>!off.has(x.t)),k=mode,n=B-A,ml=44,mr=narrow?12:150,mt=12,mb=30;
+  const S=series(A,B).filter(x=>!off.has(x.t)),k=mode,n=B-A,ml=k==="val"?62:44,mr=narrow?12:150,mt=12,mb=30;
   let tk,y;
   if(k==="pos"){tk=[1,2,3,4,5];y=v=>mt+(v-1)/4*(H-mt-mb)}
   else{const all=S.flatMap(x=>x[k]);let lo=Math.min(...all),hi=Math.max(...all);
-    if(k==="gap")hi=0;if(k==="cum"||k==="gw")lo=0;
+    if(k==="gap")hi=0;if(k==="cum"||k==="gw"||k==="bench")lo=0;
     tk=ticks(lo,hi,5);const a=tk[0],b=tk[tk.length-1];y=v=>H-mb-(v-a)/(b-a||1)*(H-mt-mb)}
-  const X=i=>n?ml+i/n*(W-ml-mr):ml+(W-ml-mr)/2, fmt=v=>k==="pos"?v+".º":v<0?"−"+(-v):v;
+  const X=i=>n?ml+i/n*(W-ml-mr):ml+(W-ml-mr)/2, fmt=v=>k==="pos"?v+".º":k==="val"?money(v):v<0?"−"+(-v):v;
   geo={W,H,ml,mr,mt,mb,n,X,S,k,fmt};
   let s=tk.map(t=>`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join("");
   const sp=n?(W-ml-mr)/n:999,lab=sp>=46?"GW":"",step=sp>=(lab?46:24)?1:sp>=13?2:3;
@@ -231,7 +269,58 @@ $("from").innerHTML=opts;$("to").innerHTML=opts;
 $("from").onchange=()=>{const a=+$("from").value;setRange(a,Math.max(a,B))};
 $("to").onchange=()=>{const b=+$("to").value;setRange(Math.min(A,b),b)};
 $("reset").onclick=()=>setRange(0,G-1);
-function setRange(a,b){A=a;B=b;$("from").value=A;$("to").value=B;$("reset").hidden=isFull();hide();draw();rank();table(tmode)}
+function setRange(a,b){A=a;B=b;$("from").value=A;$("to").value=B;$("reset").hidden=isFull();hide();draw();rank();table(tmode);stats()}
+
+/* stats and records for the selected range */
+const NEG=DATA.negatives||[], DNP=DATA.did_not_play||[];
+const inR=g=>g-1>=A&&g-1<=B, sum=a=>a.reduce((x,y)=>x+y,0);
+const tn=i=>`<span class="sw" style="background:${T[i].c}"></span>${T[i].t}`;
+function extreme(f,pick){let best=null,who=[];
+  T.forEach((x,i)=>{for(let g=A;g<=B;g++){const v=pick(x,g);if(v==null)continue;
+    if(best===null||(f==="max"?v>best:v<best)){best=v;who=[[i,g]]}else if(v===best)who.push([i,g])}});
+  return {v:best,who}}
+function stats(){
+  $("snote").textContent=isFull()?"Época toda.":`Só as jornadas ${rl()}.`;
+  const rows=T.map((x,i)=>{const r=k=>x[k].slice(A,B+1),p=r("p");
+    const bi=p.indexOf(Math.max(...p)),wi=p.indexOf(Math.min(...p));
+    const ds=DNP.filter(d=>d[1]===i&&inR(d[0]));
+    return {i,p:sum(p),bench:sum(r("bench")),neg:sum(r("neg")),dnp:ds.length,dnpNo:ds.filter(d=>!d[3]).length,
+      best:p[bi],bestG:A+bi+1,worst:p[wi],worstG:A+wi+1,val:x.val[B]}});
+  const col=(k,f)=>{const v=rows.map(r=>r[k]);return f==="max"?Math.max(...v):Math.min(...v)};
+  const ex={p:col("p","max"),bench:col("bench","max"),neg:col("neg","min"),dnp:col("dnp","max"),best:col("best","max"),worst:col("worst","min"),val:col("val","max")};
+  const c=(r,k,cls)=>r[k]===ex[k]&&(cls==="best"||r[k]!==0)?cls:"";
+  $("stats").innerHTML=`<colgroup><col style="width:24%"><col><col><col><col><col><col><col></colgroup>
+    <thead><tr><th class="l">Equipa</th><th>Pontos</th><th>Pontos no banco</th><th>Pontos negativos</th><th>Titulares que não jogaram</th><th>Melhor jornada</th><th>Pior jornada</th><th>Valor do plantel</th></tr></thead><tbody>`+
+    [...rows].sort((a,b)=>b.p-a.p).map(r=>`<tr><td class="team">${tn(r.i)}</td>
+      <td class="${c(r,"p","best")}">${r.p}</td>
+      <td class="${c(r,"bench","worst")}">${r.bench}</td>
+      <td class="${c(r,"neg","worst")}">${num(r.neg)}</td>
+      <td class="${c(r,"dnp","worst")}">${r.dnp}${r.dnpNo?`<span class="sub">${r.dnpNo} sem substituto</span>`:""}</td>
+      <td class="${c(r,"best","best")}">${r.best}<span class="sub">GW${r.bestG}</span></td>
+      <td class="${c(r,"worst","worst")}">${r.worst}<span class="sub">GW${r.worstG}</span></td>
+      <td class="${c(r,"val","best")}">${money(r.val)}<span class="sub">GW${B+1}</span></td></tr>`).join("")+"</tbody>";
+
+  const who=(w,extra)=>w.map(([i,g])=>`${extra?extra(i,g)+" · ":""}${tn(i)} · GW${g+1}`).join("<br>");
+  const hi=extreme("max",(x,g)=>x.p[g]), lo=extreme("min",(x,g)=>x.p[g]);
+  const tp=extreme("max",(x,g)=>x.top[g][1]), bn=extreme("max",(x,g)=>x.bench[g]);
+  const negR=NEG.filter(d=>inR(d[0])), worstP=negR.length?Math.min(...negR.map(d=>d[3])):null;
+  const wp=negR.filter(d=>d[3]===worstP);
+  const vMax=Math.max(...T.map(x=>x.val[B])), vTeams=T.map((x,i)=>i).filter(i=>T[i].val[B]===vMax);
+  const rec=(k,v,d)=>`<div class="rec"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  $("recs").innerHTML=
+    rec("Melhor jornada",`${hi.v} pts`,who(hi.who))+
+    rec("Pior jornada",`${lo.v} pts`,who(lo.who))+
+    rec("Melhor jogador numa jornada",`${tp.v} pts`,who(tp.who,(i,g)=>`<b>${T[i].top[g][0]}</b>`))+
+    rec("Pior jogador numa jornada",worstP===null?"—":`${num(worstP)} pts`,worstP===null?"Ninguém ficou abaixo de zero":wp.map(d=>`<b>${d[2]}</b> · ${tn(d[1])} · GW${d[0]}`).join("<br>"))+
+    rec("Mais pontos no banco numa jornada",`${bn.v} pts`,who(bn.who))+
+    rec("Plantel mais valioso",money(vMax),vTeams.map(i=>tn(i)).join("<br>")+` · GW${B+1}`);
+
+  const L=(arr,f,empty)=>arr.length?arr.map(f).join(""):`<div><span></span><span class="empty">${empty}</span><span></span></div>`;
+  $("negl").innerHTML=L([...negR].sort((a,b)=>a[3]-b[3]||b[0]-a[0]),
+    d=>`<div><span class="gw">GW${d[0]}</span><span><span class="who">${d[2]}</span><span class="tm">${T[d[1]].t}</span></span><span class="tag bad">${num(d[3])}</span></div>`,"Nenhum jogador abaixo de zero nestas jornadas.");
+  $("dnpl").innerHTML=L(DNP.filter(d=>inR(d[0])).sort((a,b)=>b[0]-a[0]),
+    d=>`<div><span class="gw">GW${d[0]}</span><span><span class="who">${d[2]}</span><span class="tm">${T[d[1]].t}</span></span><span class="tag ${d[3]?"":"bad"}">${d[3]?"substituído":"sem substituto"}</span></div>`,"Todos os titulares jogaram nestas jornadas.");
+}
 
 $("legend").innerHTML=T.map(x=>`<button data-t="${x.t}" aria-pressed="true"><span class="sw" style="background:${x.c}"></span>${x.t===ME?"<b>"+x.t+"</b>":x.t}</button>`).join("");
 $("legend").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;
@@ -256,15 +345,23 @@ $("months").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;
 
 /* table: season values, rows outside the selection dimmed */
 let tmode="gw";
-const notes={gw:"Pontos de cada equipa em cada jornada. Verde: melhor da jornada.",cum:"Pontos somados na época até cada jornada. Verde: líder nesse momento.",pos:"Posição na classificação geral depois de cada jornada. Verde: 1.º, rosa: último."};
+const notes={gw:"Pontos de cada equipa em cada jornada. Verde: melhor da jornada.",cum:"Pontos somados na época até cada jornada. Verde: líder nesse momento.",pos:"Posição na classificação geral depois de cada jornada. Verde: 1.º, rosa: último.",
+  bench:"Pontos dos suplentes que ficaram no banco, depois das substituições automáticas. Rosa: mais pontos desperdiçados na jornada.",
+  neg:"Soma dos pontos negativos dos jogadores que contaram. Rosa: pior da jornada.",
+  dnp:"Titulares escolhidos que acabaram com 0 minutos. Rosa: mais da jornada.",
+  val:"Valor dos 15 jogadores do plantel com os preços do Fantasy nessa jornada. Verde: plantel mais valioso."};
+const hiOf={gw:["max","best"],cum:["max","best"],val:["max","best"],bench:["max","worst"],neg:["min","worst"],dnp:["max","worst"]};
+const cell=(k,z)=>k==="pos"?z+".º":k==="val"?z.toFixed(1):num(z);
 function table(k){tmode=k;
   $("tnote").textContent=notes[k]+(isFull()?"":` Destacadas as jornadas ${rl()}.`);
   let h=`<colgroup><col style="width:52px"><col style="width:76px">${T.map(()=>"<col>").join("")}</colgroup><thead><tr><th>GW</th><th class="l">Data</th>${T.map(x=>`<th class="${x.t===ME?"me":""}">${x.t}</th>`).join("")}</tr></thead><tbody>`;
-  for(let g=0;g<G;g++){const v=full.map(x=>x[k][g]),b=k==="pos"?1:Math.max(...v),ms=g>0&&D[g].getMonth()!==D[g-1].getMonth();
+  for(let g=0;g<G;g++){const v=full.map(x=>x[k][g]),ms=g>0&&D[g].getMonth()!==D[g-1].getMonth();
+    let hv=null,hc="";
+    if(k==="pos"){hv=1;hc="best"}else{const [f,c]=hiOf[k];hv=f==="max"?Math.max(...v):Math.min(...v);hc=c;if(c==="worst"&&hv===0)hv=null}
     h+=`<tr class="${ms?"mstart":""} ${g<A||g>B?"out":""}"><td>${g+1}</td><td class="l dim">${dd(D[g])}</td>${full.map(x=>{const z=x[k][g];
-      return `<td class="${z===b?"best":""} ${k==="pos"&&z===T.length?"worst":""} ${x.t===ME?"me":""}">${k==="pos"?z+".º":z}</td>`}).join("")}</tr>`}
-  if(k==="gw"){const t=full.map(x=>x.p.slice(A,B+1).reduce((a,v)=>a+v,0)),b=Math.max(...t);
-    h+=`<tr class="total"><td colspan="2" class="l">${isFull()?"Total":"Total "+rl()}</td>${t.map((v,i)=>`<td class="${v===b?"best":""} ${full[i].t===ME?"me":""}">${v}</td>`).join("")}</tr>`}
+      return `<td class="${z===hv?hc:""} ${k==="pos"&&z===T.length?"worst":""} ${x.t===ME?"me":""}">${cell(k,z)}</td>`}).join("")}</tr>`}
+  if(["gw","bench","neg","dnp"].includes(k)){const t=full.map(x=>x[k].slice(A,B+1).reduce((a,v)=>a+v,0)),[f,c]=hiOf[k],b=f==="max"?Math.max(...t):Math.min(...t);
+    h+=`<tr class="total"><td colspan="2" class="l">${isFull()?"Total":"Total "+rl()}</td>${t.map((v,i)=>`<td class="${v===b&&(c==="best"||v!==0)?c:""} ${full[i].t===ME?"me":""}">${num(v)}</td>`).join("")}</tr>`}
   $("table").innerHTML=h+"</tbody>"}
 seg("tmodes",table);
 
